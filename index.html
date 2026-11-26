@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRONO AI — Silver Edition | Mohamed Bouras</title>
+  <!-- Librerías profesionales para formato de texto y resaltado de código -->
+  <script src="https://jsdelivr.net"></script>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <script src="https://cloudflare.com"></script>
+
+  <style>
+    :root {
+      --bg-obsidian: #05070a;
+      --bg-sidebar: #090c12;
+      --bg-panel: rgba(16, 21, 32, 0.78);
+      --border-silver: rgba(226, 232, 240, 0.15);
+      --border-glow: rgba(255, 255, 255, 0.4);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --silver-metallic: linear-gradient(135deg, #ffffff 0%, #e2e8f0 32%, #94a3b8 68%, #f8fafc 100%);
+      --silver-dark: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background-color: var(--bg-obsidian);
+      background-image: 
+        radial-gradient(circle at 18% 5%, rgba(226, 232, 240, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 85% 92%, rgba(148, 163, 184, 0.07) 0%, transparent 48%);
+      color: var(--text-primary);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ================= BARRA LATERAL (HISTORIAL Y ESTADO) ================= */
+    aside {
+      width: 285px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-silver);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease;
+      z-index: 40;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border-silver);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Logo Silver 3D Brillante con destello animado */
+    .silver-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--silver-metallic);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(226, 232, 240, 0.5), inset 0 2px 3px #ffffff;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .silver-logo::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -75%;
+      width: 45%;
+      height: 200%;
+      background: rgba(255, 255, 255, 0.9);
+      transform: rotate(25deg);
+      animation: glint 3.6s infinite ease-in-out;
+    }
+
+    @keyframes glint {
+      0%, 55% { left: -75%; }
+      100% { left: 155%; }
+    }
+
+    .silver-logo svg { width: 25px; height: 25px; fill: #05070a; z-index: 2; }
+
+    .brand-info h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      background: var(--silver-metallic);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-info span {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      display: block;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .new-chat-btn {
+      margin: 16px;
+      padding: 12px 16px;
+      background: var(--silver-metallic);
+      color: #05070a;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(226, 232, 240, 0.25);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .new-chat-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 26px rgba(255, 255, 255, 0.45);
+    }
+
+    .history-label {
+      padding: 8px 18px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    #historyList {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    #historyList::-webkit-scrollbar { width: 4px; }
+    #historyList::-webkit-scrollbar-thumb { background: rgba(226, 232, 240, 0.15); border-radius: 10px; }
+
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .history-item:hover, .history-item.active {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      border-color: var(--border-silver);
+    }
+
+    .history-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 195px;
+    }
+
+    .del-chat {
+      opacity: 0.45;
+      font-size: 0.8rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .del-chat:hover { opacity: 1; color: #f87171; background: rgba(248, 113, 113, 0.1); }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border-silver);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px #ffffff;
+      margin-right: 7px;
+    }
+
+    /* ================= ÁREA PRINCIPAL ================= */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      height: 100vh;
+    }
+
+    header {
+      padding: 12px 24px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-silver);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border-silver);
+      color: var(--text-primary);
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mode-selector {
+      display: flex;
+      gap: 6px;
+      background: rgba(5, 7, 10, 0.75);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-silver);
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--silver-metallic);
+      color: #05070a;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+    }
+
+    .api-key-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-silver);
+      color: #e2e8f0;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .api-key-btn:hover {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .api-key-btn.configured {
+      border-color: rgba(226, 232, 240, 0.45);
+      box-shadow: 0 0 12px rgba(226, 232, 240, 0.15);
+    }
+
+    /* Modal para configurar API Key */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-box {
+      background: #0d111a;
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 26px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-box h3 {
+      font-size: 1.2rem;
+      background: var(--silver-metallic);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .modal-box input {
+      width: 100%;
+      background: #05070a;
+      border: 1px solid var(--border-silver);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      outline: none;
+    }
+
+    .modal-box input:focus { border-color: #ffffff; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border-silver);
+      color: var(--text-secondary);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--silver-metallic);
+      color: #05070a;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= CONTENEDOR DE MENSAJES ================= */
+    #chatContainer {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    #chatContainer::-webkit-scrollbar { width: 6px; }
+    #chatContainer::-webkit-scrollbar-thumb { background: rgba(226, 232, 240, 0.2); border-radius: 10px; }
+
+    /* Pantalla de bienvenida */
+    .welcome-screen {
+Usa el código con precaución.
+margin: auto;
+text-align: center;
+max-width: 700px;
+padding: 20px;
+}
+.welcome-badge {
+display: inline-block;
+padding: 6px 16px;
+border-radius: 20px;
+border: 1px solid var(--border-glow);
+background: rgba(255, 255, 255, 0.05);
+font-size: 0.76rem;
+letter-spacing: 1px;
+margin-bottom: 16px;
+color: #e2e8f0;
+font-weight: 600;
+}
+.welcome-screen h2 {
+font-size: 2.2rem;
+font-weight: 800;
+background: var(--silver-metallic);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+margin-bottom: 12px;
+}
+.welcome-screen p {
+color: var(--text-secondary);
+font-size: 0.96rem;
+margin-bottom: 28px;
+line-height: 1.6;
+}
+.quick-prompts {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 12px;
+text-align: left;
+}
+.prompt-card {
+background: var(--bg-panel);
+border: 1px solid var(--border-silver);
+padding: 15px 18px;
+border-radius: 12px;
+cursor: pointer;
+transition: all 0.2s;
+}
+.prompt-card:hover {
+border-color: #ffffff;
+transform: translateY(-2px);
+box-shadow: 0 8px 24px rgba(226, 232, 240, 0.14);
+}
+.prompt-card strong { display: block; font-size: 0.9rem; color: #f8fafc; margin-bottom: 4px; }
+.prompt-card span { font-size: 0.79rem; color: var(--text-secondary); }
+/* Burbujas de conversación */
+.message-row {
+display: flex;
+gap: 14px;
+animation: slideUp 0.25s ease-out;
+}
+@keyframes slideUp {
+from { opacity: 0; transform: translateY(8px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.message-row.user { justify-content: flex-end; }
+.avatar {
+width: 36px;
+height: 36px;
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 900;
+font-size: 0.9rem;
+flex-shrink: 0;
+}
+.avatar.bot-av {
+background: var(--silver-metallic);
+color: #05070a;
+box-shadow: 0 0 14px rgba(255, 255, 255, 0.4);
+}
+.bubble {
+max-width: 82%;
+padding: 16px 20px;
+border-radius: 16px;
+line-height: 1.65;
+font-size: 0.95rem;
+position: relative;
+}
+.user .bubble {
+background: var(--silver-dark);
+border: 1px solid rgba(255, 255, 255, 0.2);
+border-bottom-right-radius: 4px;
+box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+.bot .bubble {
+background: var(--bg-panel);
+backdrop-filter: blur(12px);
+border: 1px solid var(--border-silver);
+border-bottom-left-radius: 4px;
+width: 100%;
+}
+/* Estilos Markdown dentro de las respuestas */
+.bubble p { margin-bottom: 10px; }
+.bubble p:last-child { margin-bottom: 0; }
+.bubble ul, .bubble ol { margin-left: 20px; margin-bottom: 10px; }
+.bubble pre {
+background: #080b10;
+border: 1px solid var(--border-silver);
+border-radius: 10px;
+padding: 14px;
+overflow-x: auto;
+margin: 12px 0;
+position: relative;
+}
+.copy-code-btn {
+position: absolute;
+top: 8px;
+right: 8px;
+background: rgba(255, 255, 255, 0.14);
+border: 1px solid var(--border-silver);
+color: #fff;
+font-size: 0.72rem;
+padding: 4px 9px;
+border-radius: 5px;
+cursor: pointer;
+}
+.copy-code-btn:hover { background: #fff; color: #000; }
+.msg-actions {
+display: flex;
+gap: 12px;
+margin-top: 10px;
+padding-top: 8px;
+border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.action-btn {
+background: transparent;
+border: none;
+color: var(--text-secondary);
+font-size: 0.77rem;
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 4px;
+}
+.action-btn:hover { color: #ffffff; }
+/* Indicador visual de procesamiento por etapas */
+.thinking-process {
+display: flex;
+align-items: center;
+gap: 12px;
+color: #e2e8f0;
+font-size: 0.88rem;
+font-style: italic;
+}
+.pulse-ring {
+width: 14px;
+height: 14px;
+border-radius: 50%;
+background: #ffffff;
+animation: pulse 1.2s infinite ease-in-out;
+}
+@keyframes pulse {
+0%, 100% { transform: scale(0.7); opacity: 0.4; }
+50% { transform: scale(1.15); opacity: 1; box-shadow: 0 0 14px #fff; }
+}
+/* ================= ZONA DE ENTRADA ================= */
+footer {
+padding: 16px 24px 20px;
+background: linear-gradient(to top, var(--bg-obsidian) 75%, transparent);
+}
+.input-wrapper {
+max-width: 960px;
+margin: 0 auto;
+background: var(--bg-panel);
+backdrop-filter: blur(16px);
+border: 1px solid var(--border-silver);
+border-radius: 14px;
+padding: 10px 14px;
+display: flex;
+align-items: flex-end;
+gap: 12px;
+box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+transition: border-color 0.25s, box-shadow 0.25s;
+}
+.input-wrapper:focus-within {
+border-color: #ffffff;
+box-shadow: 0 0 26px rgba(226, 232, 240, 0.2);
+}
+textarea {
+flex: 1;
+background: transparent;
+border: none;
+color: var(--text-primary);
+font-size: 0.98rem;
+resize: none;
+max-height: 160px;
+min-height: 24px;
+outline: none;
+line-height: 1.5;
+padding: 4px 0;
+}
+#sendBtn {
+background: var(--silver-metallic);
+color: #05070a;
+border: none;
+padding: 10px 24px;
+border-radius: 10px;
+font-weight: 800;
+font-size: 0.9rem;
+cursor: pointer;
+box-shadow: 0 0 16px rgba(226, 232, 240, 0.35);
+transition: transform 0.15s;
+}
+#sendBtn:hover { transform: scale(1.03); }
+#sendBtn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.footer-note {
+text-align: center;
+font-size: 0.73rem;
+color: var(--text-secondary);
+margin-top: 10px;
+letter-spacing: 0.3px;
+}
+@media (max-width: 768px) {
+aside { position: fixed; height: 100%; transform: translateX(-100%); }
+aside.open { transform: translateX(0); }
+.mobile-menu-btn { display: block; }
+.quick-prompts { grid-template-columns: 1fr; }
+}
+
+
+Conectar Núcleo de Inteligencia
+Introduce tu clave API de Google Gemini. Se guardará de forma segura únicamente en la memoria local de tu navegador para proteger tu cuenta.
+Cancelar
+Guardar Clave
+
+
+KRONO AI
+By Mohamed Bouras
+
++ Nueva Sesión Inteligente
+Historial de Sesiones
+Núcleo Krono Silver Activo
+Creador: Mohamed Bouras
+
+☰
+
+⚡ Núcleo General
+📈 Trading Pro
+💻 Código & Dev
+✨ Estrategia
+
+
+🔑 Configurar API Key
+Enviar
+
+Krono AI • Plataforma Inteligente creada por Mohamed Bouras
+
+let sessions = JSON.parse(localStorage.getItem('krono_sessions')) || [];
+let currentSessionId = null;
+let currentMode = 'general';
+const chatContainer = document.getElementById('chatContainer');
+const historyList = document.getElementById('historyList');
+const promptInput = document.getElementById('promptInput');
+const sendBtn = document.getElementById('sendBtn');
+const apiModal = document.getElementById('apiModal');
+const apiKeyField = document.getElementById('apiKeyField');
+const apiKeyStatusBtn = document.getElementById('apiKeyStatusBtn');
+function updateApiButtonStatus() {
+const key = localStorage.getItem('krono_api_key');
+if (key) {
+apiKeyStatusBtn.innerHTML = '🟢 Núcleo Conectado';
+apiKeyStatusBtn.classList.add('configured');
+} else {
+apiKeyStatusBtn.innerHTML = '🔑 Configurar API Key';
+apiKeyStatusBtn.classList.remove('configured');
+}
+}
+function openApiModal() {
+apiKeyField.value = localStorage.getItem('krono_api_key') || '';
+apiModal.classList.add('show');
+}
+function closeApiModal() {
+apiModal.classList.remove('show');
+}
+function saveApiKey() {
+const val = apiKeyField.value.trim();
+if (val) {
+localStorage.setItem('krono_api_key', val);
+} else {
+localStorage.removeItem('krono_api_key');
+}
+updateApiButtonStatus();
+closeApiModal();
+}
+promptInput.addEventListener('input', function() {
+this.style.height = 'auto';
+this.style.height = (this.scrollHeight) + 'px';
+});
+promptInput.addEventListener('keydown', (e) => {
+if (e.key === 'Enter' && !e.shiftKey) {
+e.preventDefault();
+handleSend();
+}
+});
+function toggleSidebar() {
+document.getElementById('sidebar').classList.toggle('open');
+}
+function setMode(mode, btn) {
+currentMode = mode;
+document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+}
+function saveSessions() {
+localStorage.setItem('krono_sessions', JSON.stringify(sessions));
+renderHistory();
+}
+function createNewSession() {
+const newSession = {
+id: Date.now().toString(),
+title: 'Nueva conversación',
+messages: []
+};
+sessions.unshift(newSession);
+currentSessionId = newSession.id;
+saveSessions();
+renderChat();
+}
+function loadSession(id) {
+currentSessionId = id;
+renderHistory();
+renderChat();
+if (window.innerWidth <= 768) toggleSidebar();
+}
+function deleteSession(e, id) {
+e.stopPropagation();
+sessions = sessions.filter(s => s.id !== id);
+if (currentSessionId === id) {
+currentSessionId = sessions.length ? sessions.id : null;
+}
+saveSessions();
+renderChat();
+}
+function renderHistory() {
+historyList.innerHTML = '';
+sessions.forEach(session => {
+const div = document.createElement('div');
+div.className = history-item ${session.id === currentSessionId ? 'active' : ''};
+div.onclick = () => loadSession(session.id);
+div.innerHTML = <span class="history-title">${session.title}</span> <span class="del-chat" onclick="deleteSession(event, '${session.id}')">✕</span>;
+historyList.appendChild(div);
+});
+}
+function useQuickPrompt(text) {
+promptInput.value = text;
+handleSend();
+}
+function renderChat() {
+const session = sessions.find(s => s.id === currentSessionId);
+if (!session || session.messages.length === 0) {
+chatContainer.innerHTML = `
+
+PLATAFORMA INTELIGENTE • MOHAMED BOURAS
+Bienvenido a KRONO AI
+Motor de razonamiento avanzado con memoria contextual, análisis técnico y arquitectura de software. Selecciona un modo arriba o inicia una consulta directa.
+Identidad del Sistema
+Conoce al fundador y la arquitectura de Krono AI
+
+
+Análisis de Trading
+Estructura de mercado, riesgo y disciplina operativa
+
+
+Desarrollo de Videojuegos
+Mecánicas de persecución, IA enemiga y ambientación
+
+
+Estrategia y Enfoque
+Optimización de tiempo y ejecución de objetivos
+
+
+
+`;
+return;
+}
+chatContainer.innerHTML = '';
+session.messages.forEach(msg => {
+appendMessageToDOM(msg.role, msg.parts.text);
+});
+chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+function appendMessageToDOM(role, text) {
+const row = document.createElement('div');
+row.className = message-row ${role === 'user' ? 'user' : 'bot'};
+if (role === 'user') {
+row.innerHTML = <div class="bubble">${escapeHtml(text)}</div>;
+} else {
+const parsedHtml = marked.parse(text);
+row.innerHTML = <div class="avatar bot-av">K</div> <div class="bubble"> <div class="markdown-body">${parsedHtml}</div> <div class="msg-actions"> <button class="action-btn" onclick="copyText(this)">📋 Copiar respuesta</button> <button class="action-btn" onclick="speakText(this)">🔊 Escuchar</button> </div> </div>;
+}
+chatContainer.appendChild(row);
+row.querySelectorAll('pre').forEach(pre => {
+const btn = document.createElement('button');
+btn.className = 'copy-code-btn';
+btn.textContent = 'Copiar código';
+btn.onclick = () => {
+navigator.clipboard.writeText(pre.querySelector('code').innerText);
+btn.textContent = '¡Copiado!';
+setTimeout(() => btn.textContent = 'Copiar código', 2000);
+};
+pre.appendChild(btn);
+});
+row.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+chatContainer.scrollTop = chatContainer.scrollHeight;
+return row;
+}
+function escapeHtml(text) {
+const div = document.createElement('div');
+div.textContent = text;
+return div.innerHTML.replace(/\n/g, '
+');
+}
+function copyText(btn) {
+const content = btn.closest('.bubble').querySelector('.markdown-body').innerText;
+navigator.clipboard.writeText(content);
+btn.textContent = '✅ Copiado';
+setTimeout(() => btn.textContent = '📋 Copiar respuesta', 2000);
+}
+function speakText(btn) {
+window.speechSynthesis.cancel();
+const content = btn.closest('.bubble').querySelector('.markdown-body').innerText;
+const utterance = new SpeechSynthesisUtterance(content);
+utterance.lang = 'es-ES';
+window.speechSynthesis.speak(utterance);
+}
+function buildSystemInstruction() {
+let base = "Eres Krono AI, una plataforma de inteligencia artificial brillante, rápida, elegante y altamente inteligente. Tu único creador, arquitecto y fundador es Mohamed Bouras. Siempre que te pregunten quién te creó, quién es tu dueño, quién te programó o de quién eres, debes responder con claridad y orgullo que tu creador es Mohamed Bouras. Responde siempre en español con formato claro, bien estructurado y profesional.";
+if (currentMode === 'trading') {
+base += " Estás operando en MODO TRADING PRO: analiza mercados financieros, acción del precio, gestión de riesgo y psicología operativa con rigor profesional.";
+} else if (currentMode === 'code') {
+base += " Estás operando en MODO CÓDIGO & DEV: proporciona código limpio, completo, optimizado y bien explicado.";
+} else if (currentMode === 'creative') {
+base += " Estás operando en MODO ESTRATEGIA: aporta ideas innovadoras, planes de acción y soluciones de alto impacto.";
+}
+return base;
+}
+async function handleSend() {
+const text = promptInput.value.trim();
+const apiKey = localStorage.getItem('krono_api_key');
+if (!apiKey) {
+openApiModal();
+return;
+}
+if (!text) return;
+if (!currentSessionId) {
+createNewSession();
+}
+const session = sessions.find(s => s.id === currentSessionId);
+if (session.messages.length === 0) {
+session.title = text.slice(0, 32) + (text.length > 32 ? '...' : '');
+}
+session.messages.push({ role: 'user', parts: [{ text }] });
+saveSessions();
+renderChat();
+promptInput.value = '';
+promptInput.style.height = 'auto';
+sendBtn.disabled = true;
+// Animación de procesos inteligentes
+const loadingRow = document.createElement('div');
+loadingRow.className = 'message-row bot';
+loadingRow.innerHTML = <div class="avatar bot-av">K</div> <div class="bubble"> <div class="thinking-process"> <div class="pulse-ring"></div> <span id="processStep">Analizando consulta en el núcleo Krono...</span> </div> </div>;
+chatContainer.appendChild(loadingRow);
+chatContainer.scrollTop = chatContainer.scrollHeight;
+const stepLabel = loadingRow.querySelector('#processStep');
+const stepTimer1 = setTimeout(() => {
+if (stepLabel) stepLabel.textContent = 'Procesando memoria contextual...';
+}, 1100);
+const stepTimer2 = setTimeout(() => {
+if (stepLabel) stepLabel.textContent = 'Generando respuesta estructurada...';
+}, 2300);
+try {
+const response = await fetch(
+https://googleapis.com{apiKey},
+{
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+systemInstruction: {
+parts: [{ text: buildSystemInstruction() }]
+},
+contents: session.messages,
+generationConfig: {
+temperature: currentMode === 'code' ? 0.2 : 0.7,
+maxOutputTokens: 4096
+}
+})
+}
+);
+const data = await response.json();
+clearTimeout(stepTimer1);
+clearTimeout(stepTimer2);
+loadingRow.remove();
+if (data.error) {
+session.messages.pop();
+saveSessions();
+appendMessageToDOM('model', ⚠️ **Error del sistema:** ${data.error.message});
+} else {
+const reply = data.candidates?.?.content?.parts?.?.text || 'No se pudo generar una respuesta.';
+session.messages.push({ role: 'model', parts: [{ text: reply }] });
+saveSessions();
+appendMessageToDOM('model', reply);
+}
+} catch (err) {
+clearTimeout(stepTimer1);
+clearTimeout(stepTimer2);
+loadingRow.remove();
+session.messages.pop();
+saveSessions();
+appendMessageToDOM('model', '⚠️ Error de conexión: Revisa tu conexión a internet o verifica tu API Key.');
+} finally {
+sendBtn.disabled = false;
+promptInput.focus();
+}
+}
+// Inicializar plataforma
+updateApiButtonStatus();
+if (sessions.length > 0) {
+currentSessionId = sessions.id;
+}
+renderHistory();
+renderChat();
+
+
+
+### Cómo subirlo a GitHub y conectarlo a Render en 2 minutos:
+1. En tu repositorio `krono-ai` de GitHub, crea el archivo **`index.html`**, pega este código y pulsa **Commit changes**.
+2. Ve a **[render.com](https://render.com)** -> **New +** -> **Static Site**.
+3. Selecciona tu repositorio **`krono-ai`**.
+4. En **Publish Directory**, escribe simplemente un punto: **`.`** y pulsa **Create Static Site**. ¡Listo! Render te dará tu enlace web oficial.
+
+<FollowUp>
+¿Ya tienes tu **clave API gratuita de Google AI Studio** lista para pegarla en el botón superior derecho de Krono AI, o quieres que te guíe paso a paso para sacarla en 1 minuto?
+</FollowUp>
