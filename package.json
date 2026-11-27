@@ -1,111 +1,36 @@
-{
-  "name": "krono-ai-platform",
-  "version": "2.0.0",
-  "description": "Krono AI — Plataforma Inteligente creada por Mohamed Bouras",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "express": "^4.18.2",
-    "cors": "^2.8.5"
-  },
-  "engines": {
-    "node": ">=18.0.0"
-  }
-}
-
 const express = require('express');
-const path = require('path');
 const cors = require('cors');
-
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
 
-app.post('/api/chat', async (req, res) => {
-  try {
-    const { contents, mode } = req.body;
-    const apiKey = process.env.GEMINI_API_KEY;
-
-    if (!apiKey) {
-      return res.status(500).json({
-        error: 'Falta configurar GEMINI_API_KEY en Render.'
-      });
-    }
-
-    let systemPrompt = "Eres Krono AI, una plataforma de inteligencia artificial brillante, rápida, elegante y altamente inteligente. Tu único creador, arquitecto y fundador es Mohamed Bouras. Siempre que te pregunten quién te creó, quién es tu dueño, quién te programó o de quién eres, debes responder con claridad y orgullo que tu creador es Mohamed Bouras. Responde siempre en español con formato claro, estructurado y profesional.";
-
-    if (mode === 'trading') {
-      systemPrompt += " Estás operando en MODO TRADING PRO: analiza mercados financieros, acción del precio, gestión de riesgo y psicología operativa con rigor profesional.";
-    } else if (mode === 'code') {
-      systemPrompt += " Estás operando en MODO CÓDIGO & DEV: entrega código limpio, completo, optimizado y listo para producción.";
-    } else if (mode === 'creative') {
-      systemPrompt += " Estás operando en MODO ESTRATEGIA: aporta ideas innovadoras, planes de acción y soluciones de alto impacto.";
-    }
-
-    const response = await fetch(
-      `https://googleapis.com{apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: contents,
-          generationConfig: {
-            temperature: mode === 'code' ? 0.2 : 0.7,
-            maxOutputTokens: 4096
-          }
-        })
-      }
-    );
-
-    const data = await response.json();
-    if (data.error) return res.status(400).json({ error: data.error.message });
-
-    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No se recibió respuesta del núcleo.';
-    res.json({ reply });
-
-  } catch (error) {
-    console.error('Error en servidor Krono AI:', error);
-    res.status(500).json({ error: 'Error interno en el servidor de Krono AI.' });
-  }
-});
-
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.listen(PORT, () => {
-  console.log(`⚡ Krono AI (By Mohamed Bouras) activo en puerto ${PORT}`);
-});
-
-<!DOCTYPE html>
+// =========================================================================
+// PLATAFORMA COMPLETA KRONO AI (SILVER EDITION) - BY MOHAMED BOURAS
+// =========================================================================
+const HTML_PLATFORM = `<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KRONO AI — Inteligencia Artificial Avanzada | Mohamed Bouras</title>
-  <!-- Etiquetas SEO para posicionamiento en Google -->
   <meta name="description" content="Krono AI es una plataforma de inteligencia artificial avanzada creada por Mohamed Bouras. Análisis de trading, programación, estrategia y asistente inteligente.">
   <meta name="keywords" content="Krono AI, Inteligencia Artificial, Mohamed Bouras, Chat IA, Trading AI, Asistente Virtual">
   <meta name="author" content="Mohamed Bouras">
   <meta name="robots" content="index, follow">
 
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"><\/script>
   <link rel="stylesheet" href="https://cloudflare.com">
-  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"><\/script>
 
   <style>
     :root {
       --bg-obsidian: #05070a;
       --bg-sidebar: #090c12;
-      --bg-panel: rgba(16, 21, 32, 0.78);
-      --border-silver: rgba(226, 232, 240, 0.15);
-      --border-glow: rgba(255, 255, 255, 0.4);
+      --bg-panel: rgba(16, 21, 32, 0.82);
+      --border-silver: rgba(226, 232, 240, 0.16);
+      --border-glow: rgba(255, 255, 255, 0.42);
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
       --silver-metallic: linear-gradient(135deg, #ffffff 0%, #e2e8f0 32%, #94a3b8 68%, #f8fafc 100%);
@@ -115,8 +40,8 @@ app.listen(PORT, () => {
     body {
       background-color: var(--bg-obsidian);
       background-image: 
-        radial-gradient(circle at 18% 5%, rgba(226, 232, 240, 0.08) 0%, transparent 42%),
-        radial-gradient(circle at 85% 92%, rgba(148, 163, 184, 0.07) 0%, transparent 48%);
+        radial-gradient(circle at 18% 5%, rgba(226, 232, 240, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 85% 92%, rgba(148, 163, 184, 0.08) 0%, transparent 48%);
       color: var(--text-primary);
       display: flex;
       height: 100vh;
@@ -124,8 +49,8 @@ app.listen(PORT, () => {
     }
     aside { width: 285px; background: var(--bg-sidebar); border-right: 1px solid var(--border-silver); display: flex; flex-direction: column; transition: transform 0.3s ease; z-index: 40; }
     .sidebar-header { padding: 20px; border-bottom: 1px solid var(--border-silver); display: flex; align-items: center; gap: 14px; }
-    .silver-logo { width: 44px; height: 44px; border-radius: 12px; background: var(--silver-metallic); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(226, 232, 240, 0.5), inset 0 2px 3px #ffffff; position: relative; overflow: hidden; flex-shrink: 0; }
-    .silver-logo::after { content: ''; position: absolute; top: -50%; left: -75%; width: 45%; height: 200%; background: rgba(255, 255, 255, 0.9); transform: rotate(25deg); animation: glint 3.6s infinite ease-in-out; }
+    .silver-logo { width: 44px; height: 44px; border-radius: 12px; background: var(--silver-metallic); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(226, 232, 240, 0.55), inset 0 2px 3px #ffffff; position: relative; overflow: hidden; flex-shrink: 0; }
+    .silver-logo::after { content: ''; position: absolute; top: -50%; left: -75%; width: 45%; height: 200%; background: rgba(255, 255, 255, 0.92); transform: rotate(25deg); animation: glint 3.5s infinite ease-in-out; }
     @keyframes glint { 0%, 55% { left: -75%; } 100% { left: 155%; } }
     .silver-logo svg { width: 25px; height: 25px; fill: #05070a; z-index: 2; }
     .brand-info h1 { font-size: 1.3rem; font-weight: 800; letter-spacing: 1.2px; background: var(--silver-metallic); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
@@ -175,9 +100,10 @@ app.listen(PORT, () => {
     .msg-actions { display: flex; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
     .action-btn { background: transparent; border: none; color: var(--text-secondary); font-size: 0.77rem; cursor: pointer; }
     .action-btn:hover { color: #ffffff; }
-    .thinking-process { display: flex; align-items: center; gap: 12px; color: #e2e8f0; font-size: 0.88rem; font-style: italic; }
-    .pulse-ring { width: 14px; height: 14px; border-radius: 50%; background: #ffffff; animation: pulse 1.2s infinite ease-in-out; }
-    @keyframes pulse { 0%, 100% { transform: scale(0.7); opacity: 0.4; } 50% { transform: scale(1.15); opacity: 1; box-shadow: 0 0 14px #fff; } }
+
+.thinking-process { display: flex; align-items: center; gap: 12px; color: #e2e8f0; font-size: 0.88rem; font-style: italic; }
+.pulse-ring { width: 14px; height: 14px; border-radius: 50%; background: #ffffff; animation: pulse 1.2s infinite ease-in-out; }
+@keyframes pulse { 0%, 100% { transform: scale(0.7); opacity: 0.4; } 50% { transform: scale(1.15); opacity: 1; box-shadow: 0 0 14px #fff; } }
 footer { padding: 16px 24px 20px; background: linear-gradient(to top, var(--bg-obsidian) 75%, transparent); }
 .input-wrapper { max-width: 960px; margin: 0 auto; background: var(--bg-panel); backdrop-filter: blur(16px); border: 1px solid var(--border-silver); border-radius: 14px; padding: 10px 14px; display: flex; align-items: flex-end; gap: 12px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55); }
 .input-wrapper:focus-within { border-color: #ffffff; box-shadow: 0 0 26px rgba(226, 232, 240, 0.2); }
@@ -268,9 +194,9 @@ function renderHistory() {
 historyList.innerHTML = '';
 sessions.forEach(session => {
 const div = document.createElement('div');
-div.className = history-item ${session.id === currentSessionId ? 'active' : ''};
+div.className = 'history-item ' + (session.id === currentSessionId ? 'active' : '');
 div.onclick = () => loadSession(session.id);
-div.innerHTML = <span class="history-title">${session.title}</span><span class="del-chat" onclick="deleteSession(event, '${session.id}')">✕</span>;
+div.innerHTML = '' + session.title + '✕';
 historyList.appendChild(div);
 });
 }
@@ -312,12 +238,12 @@ chatContainer.scrollTop = chatContainer.scrollHeight;
 }
 function appendMessageToDOM(role, text) {
 const row = document.createElement('div');
-row.className = message-row ${role === 'user' ? 'user' : 'bot'};
+row.className = 'message-row ' + (role === 'user' ? 'user' : 'bot');
 if (role === 'user') {
-row.innerHTML = <div class="bubble">${escapeHtml(text)}</div>;
+row.innerHTML = '' + escapeHtml(text) + '';
 } else {
 const parsedHtml = marked.parse(text);
-row.innerHTML = <div class="avatar bot-av">K</div> <div class="bubble"> <div class="markdown-body">${parsedHtml}</div> <div class="msg-actions"> <button class="action-btn" onclick="copyText(this)">📋 Copiar respuesta</button> <button class="action-btn" onclick="speakText(this)">🔊 Escuchar</button> </div> </div>;
+row.innerHTML = 'K' + parsedHtml + '📋 Copiar respuesta🔊 Escuchar';
 }
 chatContainer.appendChild(row);
 row.querySelectorAll('pre').forEach(pre => {
@@ -369,7 +295,7 @@ promptInput.style.height = 'auto';
 sendBtn.disabled = true;
 const loadingRow = document.createElement('div');
 loadingRow.className = 'message-row bot';
-loadingRow.innerHTML = <div class="avatar bot-av">K</div> <div class="bubble"> <div class="thinking-process"> <div class="pulse-ring"></div> <span id="processStep">Procesando consulta en servidor Krono...</span> </div> </div>;
+loadingRow.innerHTML = 'KProcesando consulta en núcleo Krono...';
 chatContainer.appendChild(loadingRow);
 chatContainer.scrollTop = chatContainer.scrollHeight;
 try {
@@ -383,7 +309,7 @@ loadingRow.remove();
 if (data.error) {
 session.messages.pop();
 saveSessions();
-appendMessageToDOM('model', ⚠️ **Aviso:** ${data.error});
+appendMessageToDOM('model', '⚠️ Aviso: ' + data.error);
 } else {
 session.messages.push({ role: 'model', parts: [{ text: data.reply }] });
 saveSessions();
@@ -402,7 +328,81 @@ promptInput.focus();
 if (sessions.length > 0) currentSessionId = sessions[0].id;
 renderHistory();
 renderChat();
+</script>
 
-
-
-
+`;
+// =========================================================================
+// MOTOR BACKEND (SOPORTA GROQ Y GEMINI AUTOMÁTICAMENTE)
+// =========================================================================
+app.post('/api/chat', async (req, res) => {
+try {
+const { contents, mode } = req.body;
+const apiKey = process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY || process.env.API_KEY;
+if (!apiKey) {
+return res.status(500).json({
+error: 'Falta configurar GROQ_API_KEY o GEMINI_API_KEY en Render.'
+});
+}
+let systemPrompt = "Eres Krono AI, una plataforma de inteligencia artificial brillante, rápida, elegante y altamente inteligente. Tu único creador, arquitecto y fundador es Mohamed Bouras. Siempre que te pregunten quién te creó, quién es tu dueño, quién te programó o de quién eres, debes responder con claridad y orgullo que tu creador es Mohamed Bouras. Responde siempre en español con formato claro, estructurado y profesional.";
+if (mode === 'trading') {
+systemPrompt += " Estás operando en MODO TRADING PRO: analiza mercados financieros, acción del precio, gestión de riesgo y psicología operativa con rigor profesional.";
+} else if (mode === 'code') {
+systemPrompt += " Estás operando en MODO CÓDIGO & DEV: entrega código limpio, completo, optimizado y listo para producción.";
+} else if (mode === 'creative') {
+systemPrompt += " Estás operando en MODO ESTRATEGIA: aporta ideas innovadoras, planes de acción y soluciones de alto impacto.";
+}
+// Si la clave empieza por "gsk_" usa Groq automáticamente; si no, usa Gemini
+if (apiKey.startsWith('gsk_')) {
+const groqMessages = [
+{ role: 'system', content: systemPrompt },
+...contents.map(m => ({
+role: m.role === 'model' ? 'assistant' : 'user',
+content: m.parts[0].text
+}))
+];
+const response = await fetch('groq.com', {
+method: 'POST',
+headers: {
+'Authorization': Bearer ${apiKey},
+'Content-Type': 'application/json'
+},
+body: JSON.stringify({
+model: 'llama-3.3-70b-versatile',
+messages: groqMessages,
+temperature: mode === 'code' ? 0.2 : 0.7
+})
+});
+const data = await response.json();
+if (data.error) return res.status(400).json({ error: data.error.message });
+return res.json({ reply: data.choices[0]?.message?.content || 'Sin respuesta.' });
+} else {
+const response = await fetch(
+https://googleapis.com{apiKey},
+{
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+systemInstruction: { parts: [{ text: systemPrompt }] },
+contents: contents,
+generationConfig: {
+temperature: mode === 'code' ? 0.2 : 0.7,
+maxOutputTokens: 4096
+}
+})
+}
+);
+const data = await response.json();
+if (data.error) return res.status(400).json({ error: data.error.message });
+return res.json({ reply: data.candidates[0]?.content?.parts[0]?.text || 'Sin respuesta.' });
+}
+} catch (error) {
+console.error('Error en Krono AI:', error);
+res.status(500).json({ error: 'Error interno en el servidor de Krono AI.' });
+}
+});
+app.get('*', (req, res) => {
+res.send(HTML_PLATFORM);
+});
+app.listen(PORT, () => {
+console.log(⚡ Krono AI (By Mohamed Bouras) activo en puerto ${PORT});
+});
